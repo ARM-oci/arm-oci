@@ -32,6 +32,53 @@
   ],
   "packageRules": [
     {
+      "description": "Group GitHub Actions updates into a single PR to avoid redundant full-matrix rebuilds",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "github-actions"
+    },
+    {
+      "description": "Pin asynqmon frontend builder to Node 16 (legacy postcss-safe-parser requirement)",
+      "matchFileNames": [
+        "projects/asynqmon/Dockerfile"
+      ],
+      "matchPackageNames": [
+        "node"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Pin mediacms runtime to Python 3.13 (upstream requirements.txt compatibility)",
+      "matchFileNames": [
+        "projects/mediacms/Dockerfile"
+      ],
+      "matchPackageNames": [
+        "python"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Pin citus builder/runtime to PostgreSQL 17 paths",
+      "matchFileNames": [
+        "projects/citus/Dockerfile"
+      ],
+      "matchPackageNames": [
+        "postgres"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Automerge minor/patch updates when CI smoke tests pass",
       "matchFileNames": [
         "projects/**"
