@@ -12,9 +12,15 @@ RUN curl -fsSL "https://github.com/arunbandari/mongo-gui/archive/refs/tags/v${VE
 FROM node:20-bookworm-slim
 WORKDIR /app
 
-COPY --from=source /app /app
-RUN npm install --omit=dev && npm cache clean --force
+COPY --from=source --chown=1000:1000 /app /app
+RUN npm install --omit=dev \
+    && npm cache clean --force \
+    && chown -R 1000:1000 /app
 
+USER 1000:1000
 EXPOSE 4321
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:4321').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
 ENTRYPOINT ["sh", "/app/entrypoint.sh"]

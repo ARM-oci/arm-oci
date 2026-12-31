@@ -29,4 +29,10 @@ FROM postgres:17-bookworm
 COPY --from=builder /usr/lib/postgresql/17/lib/citus* /usr/lib/postgresql/17/lib/
 COPY --from=builder /usr/share/postgresql/17/extension/citus* /usr/share/postgresql/17/extension/
 
-RUN echo "shared_preload_libraries = 'citus'" >> /usr/share/postgresql/postgresql.conf.sample
+RUN echo "shared_preload_libraries = 'citus'" >> /usr/share/postgresql/postgresql.conf.sample \
+    && printf 'CREATE EXTENSION IF NOT EXISTS citus;\n' > /docker-entrypoint-initdb.d/001-create-citus-extension.sql
+
+# Note: Official postgres entrypoint starts as root solely to fix PGDATA permissions
+# and immediately drops privileges to the unprivileged 'postgres' user via gosu.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD pg_isready -U "${POSTGRES_USER:-postgres}"
