@@ -222,7 +222,7 @@ jobs:
             org.opencontainers.image.version=${{ matrix.version }}
 
       - name: Build linux/arm64 image locally for testing
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ steps.paths.outputs.context }}
           file: ${{ steps.paths.outputs.file }}
@@ -252,7 +252,7 @@ jobs:
 
       - name: Build and push linux/arm64 image to GHCR
         if: steps.push-flag.outputs.should_push == 'true'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ steps.paths.outputs.context }}
           file: ${{ steps.paths.outputs.file }}
