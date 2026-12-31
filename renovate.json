@@ -11,7 +11,17 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Track upstream releases/packages via inline '# renovate:' comments above ARG VERSION in project Dockerfiles",
+      "description": "Track upstream releases/packages via '# renovate:' comments above version in project config.yaml",
+      "fileMatch": [
+        "^projects/[^/]+/config\\.yaml$"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+version:\\s*[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Track upstream releases/packages via '# renovate:' comments above ARG VERSION in project Dockerfiles",
       "fileMatch": [
         "^projects/[^/]+/Dockerfile$"
       ],

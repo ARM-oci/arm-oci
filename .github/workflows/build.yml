@@ -48,69 +48,108 @@ jobs:
 
       - name: Determine projects to build
         id: set-matrix
-        shell: bash
+        shell: python3 {0}
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_PROJECT: ${{ inputs.project }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
         run: |
-          set -euo pipefail
+          import glob, json, os, re, subprocess, sys
 
-          projects=()
+          def is_project_dir(p):
+              return os.path.isfile(f"projects/{p}/config.yaml") or os.path.isfile(f"projects/{p}/Dockerfile")
 
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            target="${{ inputs.project }}"
-            if [[ -z "$target" || "$target" == "all" ]]; then
-              for d in projects/*/; do
-                [[ -f "${d}Dockerfile" ]] && projects+=("$(basename "$d")")
-              done
-            else
-              if [[ ! -f "projects/${target}/Dockerfile" ]]; then
-                echo "Error: projects/${target}/Dockerfile not found" >&2
-                exit 1
-              fi
-              projects+=("$target")
-            fi
-          else
-            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-              base_ref="${{ github.event.pull_request.base.sha }}"
-              changed_files=$(git diff --name-only "$base_ref" HEAD)
-            elif [[ "${{ github.event.before }}" == "0000000000000000000000000000000000000000" ]]; then
-              # Initial push to main: build everything
-              changed_files=$(find projects -maxdepth 2 -name Dockerfile)
-            else
-              changed_files=$(git diff --name-only "${{ github.event.before }}" HEAD)
-            fi
+          def all_projects():
+              return sorted(
+                  os.path.basename(d.rstrip("/"))
+                  for d in glob.glob("projects/*/")
+                  if is_project_dir(os.path.basename(d.rstrip("/")))
+              )
 
-            if echo "$changed_files" | grep -qx ".github/workflows/build.yml"; then
-              for d in projects/*/; do
-                [[ -f "${d}Dockerfile" ]] && projects+=("$(basename "$d")")
-              done
-            else
-              while IFS= read -r dir; do
-                [[ -n "$dir" && -f "projects/${dir}/Dockerfile" ]] && projects+=("$dir")
-              done < <(echo "$changed_files" | awk -F/ '$1=="projects" && $2!="" {print $2}' | sort -u)
-            fi
-          fi
+          def parse_simple_yaml(path):
+              data = {}
+              with open(path) as f:
+                  for raw in f:
+                      line = raw.split("#", 1)[0].strip()
+                      if not line or ":" not in line:
+                          continue
+                      k, v = line.split(":", 1)
+                      v = v.strip().strip('"').strip("'")
+                      data[k.strip()] = v
+              return data
 
-          if [[ ${#projects[@]} -eq 0 ]]; then
-            echo "matrix={\"include\":[]}" >> "$GITHUB_OUTPUT"
-            echo "has_projects=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          def load_project(name):
+              cfg_path = f"projects/{name}/config.yaml"
+              df_path = f"projects/{name}/Dockerfile"
+              cfg = parse_simple_yaml(cfg_path) if os.path.isfile(cfg_path) else {}
 
-          json="{\"include\":["
-          first=true
-          for p in "${projects[@]}"; do
-            version=$(grep -E '^ARG VERSION=' "projects/${p}/Dockerfile" | head -n1 | cut -d= -f2- | tr -d '"' | tr -d "'" | xargs)
-            if [[ -z "$version" ]]; then
-              echo "Error: projects/${p}/Dockerfile is missing 'ARG VERSION=...'" >&2
-              exit 1
-            fi
-            [[ "$first" == true ]] && first=false || json+=","
-            json+="{\"project\":\"${p}\",\"version\":\"${version}\"}"
-          done
-          json+="]}"
+              version = cfg.get("version", "")
+              if not version and os.path.isfile(df_path):
+                  with open(df_path) as f:
+                      for line in f:
+                          m = re.match(r'^ARG\s+VERSION=(.+)$', line.strip())
+                          if m:
+                              version = m.group(1).strip().strip('"').strip("'")
+                              break
+              if not version:
+                  sys.exit(f"Error: projects/{name} is missing 'version' in config.yaml or 'ARG VERSION=' in Dockerfile")
 
-          echo "Discovered matrix: $json"
-          echo "matrix=$json" >> "$GITHUB_OUTPUT"
-          echo "has_projects=true" >> "$GITHUB_OUTPUT"
+              mode = cfg.get("mode", "local" if os.path.isfile(df_path) else "upstream")
+              repo = cfg.get("repo", "")
+              ref = cfg.get("ref", version).replace("${VERSION}", version)
+              dockerfile = cfg.get("dockerfile", "Dockerfile")
+              context = cfg.get("context", ".")
+
+              if mode == "upstream" and not repo:
+                  sys.exit(f"Error: projects/{name}/config.yaml has mode=upstream but no 'repo'")
+
+              return {
+                  "project": name,
+                  "version": version,
+                  "mode": mode,
+                  "repo": repo,
+                  "ref": ref,
+                  "dockerfile": dockerfile,
+                  "context": context,
+              }
+
+          event = os.environ["EVENT_NAME"]
+          projects = []
+
+          if event == "workflow_dispatch":
+              target = os.environ.get("INPUT_PROJECT", "").strip()
+              if not target or target == "all":
+                  projects = all_projects()
+              else:
+                  if not is_project_dir(target):
+                      sys.exit(f"Error: projects/{target} not found")
+                  projects = [target]
+          else:
+              if event == "pull_request":
+                  changed = subprocess.check_output(["git", "diff", "--name-only", os.environ["PR_BASE_SHA"], "HEAD"], text=True).splitlines()
+              elif os.environ.get("PUSH_BEFORE", "").strip("0") == "":
+                  changed = [".github/workflows/build.yml"]
+              else:
+                  changed = subprocess.check_output(["git", "diff", "--name-only", os.environ["PUSH_BEFORE"], "HEAD"], text=True).splitlines()
+
+              if ".github/workflows/build.yml" in changed:
+                  projects = all_projects()
+              else:
+                  found = sorted({
+                      line.split("/")[1]
+                      for line in changed
+                      if line.startswith("projects/") and len(line.split("/")) >= 3
+                  })
+                  projects = [p for p in found if is_project_dir(p)]
+
+          entries = [load_project(p) for p in projects]
+          matrix_json = json.dumps({"include": entries}, separators=(",", ":"))
+          print("Discovered matrix:", matrix_json)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"matrix={matrix_json}\n")
+              out.write(f"has_projects={'true' if entries else 'false'}\n")
 
   build:
     name: Build ${{ matrix.project }} (arm64)
@@ -126,6 +165,26 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Checkout upstream repository (upstream-direct mode)
+        if: matrix.mode == 'upstream'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          path: _upstream
+
+      - name: Resolve build paths
+        id: paths
+        shell: bash
+        run: |
+          if [[ "${{ matrix.mode }}" == "upstream" ]]; then
+            echo "context=_upstream/${{ matrix.context }}" >> "$GITHUB_OUTPUT"
+            echo "file=_upstream/${{ matrix.dockerfile }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "context=projects/${{ matrix.project }}" >> "$GITHUB_OUTPUT"
+            echo "file=projects/${{ matrix.project }}/Dockerfile" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -165,9 +224,11 @@ jobs:
       - name: Build linux/arm64 image locally for testing
         uses: docker/build-push-action@v6
         with:
-          context: projects/${{ matrix.project }}
-          file: projects/${{ matrix.project }}/Dockerfile
+          context: ${{ steps.paths.outputs.context }}
+          file: ${{ steps.paths.outputs.file }}
           platforms: linux/arm64
+          build-args: |
+            VERSION=${{ matrix.version }}
           load: true
           tags: test/${{ matrix.project }}:${{ matrix.version }}
           cache-from: type=gha,scope=${{ matrix.project }}
@@ -193,9 +254,11 @@ jobs:
         if: steps.push-flag.outputs.should_push == 'true'
         uses: docker/build-push-action@v6
         with:
-          context: projects/${{ matrix.project }}
-          file: projects/${{ matrix.project }}/Dockerfile
+          context: ${{ steps.paths.outputs.context }}
+          file: ${{ steps.paths.outputs.file }}
           platforms: linux/arm64
+          build-args: |
+            VERSION=${{ matrix.version }}
           push: true
           provenance: true
           sbom: true
