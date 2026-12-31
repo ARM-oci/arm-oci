@@ -15,7 +15,7 @@ RUN set -eux; \
       chmod 755 "/${f}"; \
     done
 
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 
 ENV DRUID_HOME=/opt/druid
 ENV PATH="${DRUID_HOME}/bin:${PATH}"
