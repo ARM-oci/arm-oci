@@ -155,7 +155,7 @@ jobs:
     name: Build ${{ matrix.project }} (arm64)
     needs: discover
     if: needs.discover.outputs.has_projects == 'true'
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
