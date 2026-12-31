@@ -26,9 +26,7 @@ RUN mvn -U -f pom.xml clean package -DskipTests
 
 FROM eclipse-temurin:17-jre
 
-RUN groupadd -r -g 1000 pastefy \
-    && useradd -r -u 1000 -g pastefy -d /app pastefy \
-    && mkdir -p /app \
+RUN mkdir -p /app \
     && chown -R 1000:1000 /app
 
 COPY --from=build --chown=1000:1000 /home/app/target/backend.jar /usr/local/lib/backend.jar
