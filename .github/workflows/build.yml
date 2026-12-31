@@ -42,7 +42,7 @@ jobs:
       has_projects: ${{ steps.set-matrix.outputs.has_projects }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -164,11 +164,11 @@ jobs:
       IMAGE_NAME: ${{ github.repository_owner }}/${{ matrix.project }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Checkout upstream repository (upstream-direct mode)
         if: matrix.mode == 'upstream'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ matrix.repo }}
           ref: ${{ matrix.ref }}
