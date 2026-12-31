@@ -1,7 +1,7 @@
 # renovate: datasource=github-releases depName=apache/druid extractVersion=^druid-(?<version>.*)$
 ARG VERSION=39.0.0
 
-FROM alpine:3.21 AS fetcher
+FROM alpine:3.25 AS fetcher
 ARG VERSION
 
 RUN apk add --no-cache ca-certificates curl tar
