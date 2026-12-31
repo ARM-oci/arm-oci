@@ -1,7 +1,7 @@
 # renovate: datasource=github-releases depName=interaapps/pastefy
 ARG VERSION=7.2.7
 
-FROM alpine:3.21 AS source
+FROM alpine:3.25 AS source
 ARG VERSION
 
 RUN apk add --no-cache ca-certificates curl tar
