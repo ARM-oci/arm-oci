@@ -10,6 +10,7 @@ RUN set -eux; \
       ca-certificates \
       curl \
       cmake \
+      gcc \
       g++ \
       make; \
     mkdir -p /src/bento4 /home/mediacms.io/bento4/bin /home/mediacms.io/bento4/utils; \
@@ -21,7 +22,10 @@ RUN set -eux; \
     make -j"$(nproc)"; \
     find /src/bento4/cmakebuild -maxdepth 1 -type f -executable -exec cp {} /home/mediacms.io/bento4/bin/ \;; \
     cp -r /src/bento4/Source/Python/utils/* /home/mediacms.io/bento4/utils/; \
-    rm -rf /var/lib/apt/lists/*
+    curl -fsSL -o /tmp/qt-faststart.c "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n7.1/tools/qt-faststart.c"; \
+    gcc -O2 -o /usr/local/bin/qt-faststart /tmp/qt-faststart.c; \
+    chmod 755 /usr/local/bin/qt-faststart; \
+    rm -rf /var/lib/apt/lists/* /tmp/qt-faststart.c
 
 FROM alpine:3.21 AS source
 ARG VERSION
@@ -78,6 +82,7 @@ RUN pip install --no-cache-dir uv \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=bento4-builder /home/mediacms.io/bento4 /home/mediacms.io/bento4
+COPY --from=bento4-builder /usr/local/bin/qt-faststart /usr/local/bin/qt-faststart
 COPY --from=source /src /home/mediacms.io/mediacms
 
 WORKDIR /home/mediacms.io/mediacms

@@ -4,6 +4,9 @@ ARG VERSION=15.0.0
 FROM postgres:17-bookworm AS builder
 ARG VERSION
 
+ARG HLL_VERSION=2.21
+ARG TOPN_VERSION=2.7.1
+
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
@@ -16,18 +19,25 @@ RUN set -eux; \
       libssl-dev \
       libzstd-dev \
       "postgresql-server-dev-${PG_MAJOR}"; \
-    mkdir -p /src/citus; \
+    mkdir -p /src/citus /src/hll /src/topn; \
     curl -fsSL "https://github.com/citusdata/citus/archive/refs/tags/v${VERSION}.tar.gz" \
       | tar -xz --strip-components=1 -C /src/citus; \
-    cd /src/citus; \
-    ./configure; \
-    make -j"$(nproc)"; \
-    make install
+    cd /src/citus && ./configure && make -j"$(nproc)" && make install; \
+    curl -fsSL "https://github.com/citusdata/postgresql-hll/archive/refs/tags/v${HLL_VERSION}.tar.gz" \
+      | tar -xz --strip-components=1 -C /src/hll; \
+    cd /src/hll && make -j"$(nproc)" && make install; \
+    curl -fsSL "https://github.com/citusdata/postgresql-topn/archive/refs/tags/v${TOPN_VERSION}.tar.gz" \
+      | tar -xz --strip-components=1 -C /src/topn; \
+    cd /src/topn && make -j"$(nproc)" && make install
 
 FROM postgres:17-bookworm
 
 COPY --from=builder /usr/lib/postgresql/17/lib/citus* /usr/lib/postgresql/17/lib/
+COPY --from=builder /usr/lib/postgresql/17/lib/hll* /usr/lib/postgresql/17/lib/
+COPY --from=builder /usr/lib/postgresql/17/lib/topn* /usr/lib/postgresql/17/lib/
 COPY --from=builder /usr/share/postgresql/17/extension/citus* /usr/share/postgresql/17/extension/
+COPY --from=builder /usr/share/postgresql/17/extension/hll* /usr/share/postgresql/17/extension/
+COPY --from=builder /usr/share/postgresql/17/extension/topn* /usr/share/postgresql/17/extension/
 
 RUN echo "shared_preload_libraries = 'citus'" >> /usr/share/postgresql/postgresql.conf.sample \
     && printf 'CREATE EXTENSION IF NOT EXISTS citus;\n' > /docker-entrypoint-initdb.d/001-create-citus-extension.sql

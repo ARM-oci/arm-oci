@@ -1,7 +1,0 @@
-# renovate: datasource=github-releases depName=interaapps/pastefy
-version: "7.2.7"
-mode: upstream
-repo: interaapps/pastefy
-ref: "${VERSION}"
-dockerfile: Dockerfile
-context: .
