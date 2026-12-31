@@ -9,7 +9,7 @@ WORKDIR /app
 RUN curl -fsSL "https://github.com/arunbandari/mongo-gui/archive/refs/tags/v${VERSION}.tar.gz" \
     | tar -xz --strip-components=1
 
-FROM node:20-bookworm-slim
+FROM node:26-bookworm-slim
 WORKDIR /app
 
 COPY --from=source --chown=1000:1000 /app /app
