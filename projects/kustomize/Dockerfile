@@ -1,7 +1,7 @@
 # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.*)$
 ARG VERSION=5.8.3
 
-FROM alpine:3.21 AS fetcher
+FROM alpine:3.25 AS fetcher
 ARG VERSION
 
 RUN apk add --no-cache curl tar
@@ -16,7 +16,7 @@ RUN set -eux; \
     tar -xzf kustomize.tar.gz; \
     chmod +x kustomize
 
-FROM alpine:3.21
+FROM alpine:3.25
 
 RUN apk add --no-cache ca-certificates git
 
