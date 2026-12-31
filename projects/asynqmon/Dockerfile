@@ -15,7 +15,7 @@ WORKDIR /static
 COPY --from=source /src/ui .
 RUN yarn install --frozen-lockfile && yarn build
 
-FROM golang:1.21-alpine AS backend
+FROM golang:1.27-alpine AS backend
 WORKDIR /build
 
 COPY --from=source /src .
