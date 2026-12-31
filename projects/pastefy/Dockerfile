@@ -16,7 +16,7 @@ RUN npm --prefix app install
 COPY --from=source /src/frontend ./app
 RUN npm run --prefix app build
 
-FROM maven:3.9-eclipse-temurin-17 AS build
+FROM maven:3.10-eclipse-temurin-17 AS build
 WORKDIR /home/app
 COPY --from=source /src/backend/src ./src
 COPY --from=source /src/backend/vendor-maven-repository ./vendor-maven-repository
