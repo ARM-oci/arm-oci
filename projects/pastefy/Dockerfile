@@ -24,7 +24,7 @@ COPY --from=source /src/backend/pom.xml ./pom.xml
 COPY --from=frontend /backend/src/main/resources/static ./src/main/resources/static
 RUN mvn -U -f pom.xml clean package -DskipTests
 
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:25-jre
 
 RUN mkdir -p /app \
     && chown -R 1000:1000 /app
