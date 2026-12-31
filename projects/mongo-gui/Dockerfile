@@ -1,7 +1,7 @@
 # renovate: datasource=github-tags depName=arunbandari/mongo-gui extractVersion=^v(?<version>.*)$
 ARG VERSION=0.0.21
 
-FROM alpine:3.21 AS source
+FROM alpine:3.25 AS source
 ARG VERSION
 
 RUN apk add --no-cache ca-certificates curl tar
