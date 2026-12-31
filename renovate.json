@@ -1,0 +1,45 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "labels": [
+    "dependencies",
+    "arm64"
+  ],
+  "prConcurrentLimit": 10,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track upstream releases/packages via inline '# renovate:' comments above ARG VERSION in project Dockerfiles",
+      "fileMatch": [
+        "^projects/[^/]+/Dockerfile$"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+ARG VERSION=(?<currentValue>\\S+)"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Automerge minor/patch updates when CI smoke tests pass",
+      "matchFileNames": [
+        "projects/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "description": "Group base image and upstream updates per project folder",
+      "matchFileNames": [
+        "projects/**"
+      ],
+      "additionalBranchPrefix": "{{parentDir}}-"
+    }
+  ]
+}
