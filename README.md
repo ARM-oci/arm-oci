@@ -2,7 +2,18 @@
 
 A GitHub-native monorepo that automatically builds, smoke-tests, scans, and publishes `linux/arm64` Docker images to GitHub Container Registry (`ghcr.io`) for popular open-source projects that lack official ARM64 container images.
 
+
+## Up To Date
 Uses the [Renovate GitHub App](https://github.com/apps/renovate) to create PR's and stay up to date.
+
+## Security Practices
+
+Images built in `arm-oci` follow standard container hardening practices:
+
+- **Non-root by default:** Application containers run as an unprivileged user (`USER 1000:1000` or `USER 65532:65532`)
+- **Minimal runtime footprint:** Multi-stage builds strip compilers, build toolchains, and package caches from final images (`scratch`, `alpine`, or `-slim` runtimes).
+- **Supply-chain attestations & scanning:** Every build runs a smoke test (`test.sh`), scans with **Trivy** (`CRITICAL`/`HIGH`), and publishes OCI **SBOM** and **SLSA provenance** attestations alongside each image.
+- **No hidden telemetry:** Upstream telemetry wrappers (e.g., Scarf in Spectral) are omitted.
 
 ## Available Images
 
