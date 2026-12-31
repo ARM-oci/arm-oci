@@ -1,7 +1,7 @@
 # renovate: datasource=github-releases depName=citusdata/citus extractVersion=^v(?<version>.*)$
 ARG VERSION=15.0.0
 
-FROM postgres:17-bookworm AS builder
+FROM postgres:19-bookworm AS builder
 ARG VERSION
 
 ARG HLL_VERSION=2.21
@@ -30,7 +30,7 @@ RUN set -eux; \
       | tar -xz --strip-components=1 -C /src/topn; \
     cd /src/topn && make -j"$(nproc)" && make install
 
-FROM postgres:17-bookworm
+FROM postgres:19-bookworm
 
 COPY --from=builder /usr/lib/postgresql/17/lib/citus* /usr/lib/postgresql/17/lib/
 COPY --from=builder /usr/lib/postgresql/17/lib/hll* /usr/lib/postgresql/17/lib/
