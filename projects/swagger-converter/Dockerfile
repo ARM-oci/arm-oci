@@ -1,7 +1,7 @@
 # renovate: datasource=github-releases depName=swagger-api/swagger-converter extractVersion=^v(?<version>.*)$
 ARG VERSION=1.0.5
 
-FROM maven:3.9-eclipse-temurin-11 AS build
+FROM maven:3.10-eclipse-temurin-11 AS build
 ARG VERSION
 
 WORKDIR /src
