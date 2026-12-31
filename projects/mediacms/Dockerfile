@@ -27,7 +27,7 @@ RUN set -eux; \
     chmod 755 /usr/local/bin/qt-faststart; \
     rm -rf /var/lib/apt/lists/* /tmp/qt-faststart.c
 
-FROM alpine:3.21 AS source
+FROM alpine:3.25 AS source
 ARG VERSION
 
 RUN apk add --no-cache ca-certificates curl tar
