@@ -35,7 +35,7 @@ WORKDIR /src
 RUN curl -fsSL "https://github.com/mediacms-io/mediacms/archive/refs/tags/v${VERSION}.tar.gz" \
     | tar -xz --strip-components=1
 
-FROM python:3.13-slim-trixie
+FROM python:3.15-slim-trixie
 
 SHELL ["/bin/bash", "-c"]
 
