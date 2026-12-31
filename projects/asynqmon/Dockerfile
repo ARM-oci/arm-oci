@@ -9,9 +9,8 @@ WORKDIR /src
 RUN curl -fsSL "https://github.com/hibiken/asynqmon/archive/refs/tags/v${VERSION}.tar.gz" \
     | tar -xz --strip-components=1
 
-FROM node:18-alpine AS frontend
+FROM node:16-alpine AS frontend
 WORKDIR /static
-ENV NODE_OPTIONS=--openssl-legacy-provider
 
 COPY --from=source /src/ui .
 RUN yarn install --frozen-lockfile && yarn build

@@ -1,11 +1,11 @@
 # renovate: datasource=github-releases depName=mailhog/MailHog extractVersion=^v(?<version>.*)$
 ARG VERSION=1.0.1
 
-FROM golang:1.22-alpine AS builder
+FROM golang:alpine AS builder
 ARG VERSION
 
 RUN apk add --no-cache git
-ENV CGO_ENABLED=0 GOOS=linux GOARCH=arm64
+ENV CGO_ENABLED=0 GOOS=linux GOARCH=arm64 GOTOOLCHAIN=auto
 RUN go install "github.com/mailhog/MailHog@v${VERSION}"
 
 FROM alpine:3.21

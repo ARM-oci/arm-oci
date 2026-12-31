@@ -11,6 +11,7 @@ RUN set -eux; \
       curl \
       build-essential \
       libcurl4-openssl-dev \
+      libkrb5-dev \
       liblz4-dev \
       libssl-dev \
       libzstd-dev \

@@ -1,7 +1,7 @@
 # renovate: datasource=github-tags depName=SimonSchneider/traefik-jwt-decode
 ARG VERSION=0.0.44
 
-FROM golang:1.22-alpine AS builder
+FROM golang:alpine AS builder
 ARG VERSION
 
 RUN apk add --no-cache ca-certificates curl tar
@@ -9,8 +9,8 @@ WORKDIR /src
 RUN curl -fsSL "https://github.com/SimonSchneider/traefik-jwt-decode/archive/refs/tags/${VERSION}.tar.gz" \
     | tar -xz --strip-components=1
 
-ENV CGO_ENABLED=0 GOOS=linux GOARCH=arm64
-RUN go build -ldflags="-s -w" -o /traefik-jwt-decode .
+ENV CGO_ENABLED=0 GOOS=linux GOARCH=arm64 GOTOOLCHAIN=auto
+RUN go build -ldflags="-s -w" -o /traefik-jwt-decode ./cmd
 
 FROM scratch
 
