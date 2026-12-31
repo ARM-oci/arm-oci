@@ -9,7 +9,7 @@ RUN curl -fsSL "https://github.com/swagger-api/swagger-converter/archive/refs/ta
     | tar -xz --strip-components=1 \
     && mvn clean package -DskipTests
 
-FROM eclipse-temurin:11-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 WORKDIR /swagger-converter
 
 COPY --from=build /src/target/lib/jetty-runner.jar /swagger-converter/jetty-runner.jar
