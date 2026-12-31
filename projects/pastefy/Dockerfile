@@ -9,7 +9,7 @@ WORKDIR /src
 RUN curl -fsSL "https://github.com/interaapps/pastefy/archive/refs/tags/${VERSION}.tar.gz" \
     | tar -xz --strip-components=1
 
-FROM node:20-alpine AS frontend
+FROM node:26-alpine AS frontend
 WORKDIR /
 COPY --from=source /src/frontend/package*.json ./app/
 RUN npm --prefix app install
