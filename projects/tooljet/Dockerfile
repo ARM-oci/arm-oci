@@ -46,7 +46,7 @@ RUN set -eux; \
       ca-certificates postgresql-client freetds-dev libxml2 tini; \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=redis:8.2-bookworm /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/bin/
+COPY --from=redis:8.4-bookworm /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/bin/
 
 WORKDIR /app
 
