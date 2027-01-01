@@ -22,7 +22,7 @@ RUN set -eux; \
     chmod -R a+rx /opt/bookkeeper/scripts /opt/bookkeeper/bin; \
     rm -rf /tmp/bk
 
-FROM eclipse-temurin:17-jre-noble
+FROM eclipse-temurin:25-jre-noble
 
 ENV BOOKIE_PORT=3181 \
     BOOKIE_HTTP_PORT=8080 \
