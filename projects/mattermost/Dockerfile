@@ -1,5 +1,5 @@
 # renovate: datasource=github-releases depName=mattermost/mattermost extractVersion=^v(?<version>.*)$
-ARG VERSION=11.7.18
+ARG VERSION=11.11.6
 
 FROM debian:bookworm-slim AS fetcher
 ARG VERSION
