@@ -1,0 +1,7 @@
+# renovate: datasource=github-tags depName=taigaio/taiga-back
+version: "6.10.2"
+mode: upstream
+repo: taigaio/taiga-back
+ref: ${VERSION}
+dockerfile: docker/Dockerfile
+context: .
