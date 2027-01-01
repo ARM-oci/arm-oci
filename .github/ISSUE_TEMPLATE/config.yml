@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Contributing Guide
-    url: https://github.com/ryzenpay/arm-oci/blob/main/CONTRIBUTING.md
+    url: https://github.com/ARM-oci/arm-oci/blob/main/CONTRIBUTING.md
     about: Read how to suggest or contribute a new linux/arm64 image to arm-oci.

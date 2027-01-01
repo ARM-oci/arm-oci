@@ -68,7 +68,7 @@ The `discover` job inspects changed directories under `projects/<name>/` and bui
    - Must validate the binary/runtime actually executes on `linux/arm64` (e.g., `--version`, `--help`, extension presence, or startup check) without requiring external network services.
    - Mark executable (`chmod +x projects/<name>/test.sh`).
 5. **`README.md` table**:
-   - Add the new project in **alphabetical order** to the `Available Images` table in `README.md`, including the upstream repo link, upstream ARM64 issue/PR link, current version, and `docker pull ghcr.io/ryzenpay/<name>:latest` command.
+   - Add the new project in **alphabetical order** to the `Available Images` table in `README.md`, including the upstream repo link, upstream ARM64 issue/PR link, current version, and `docker pull ghcr.io/arm-oci/<name>:latest` command.
 
 ## Local Verification
 
