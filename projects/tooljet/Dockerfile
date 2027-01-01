@@ -1,7 +1,7 @@
 # renovate: datasource=github-releases depName=ToolJet/ToolJet extractVersion=^v(?<version>.*)$
 ARG VERSION=4.0.20-lts
 
-FROM node:22-bookworm AS builder
+FROM node:26-bookworm AS builder
 ARG VERSION
 
 ENV NODE_OPTIONS="--max-old-space-size=8096" \
@@ -35,7 +35,7 @@ RUN set -eux; \
     npm --prefix cli run build; \
     node packs/build-builtin.mjs --install
 
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 
 ENV NODE_ENV=production \
     NODE_OPTIONS="--max-old-space-size=4096"
