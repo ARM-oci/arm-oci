@@ -1,7 +1,7 @@
 # renovate: datasource=docker depName=postgres versioning=semver
 ARG VERSION=17.4
 
-FROM postgres:17-bookworm
+FROM postgres:19-bookworm
 
 ENV POSTGIS_MAJOR=3
 
