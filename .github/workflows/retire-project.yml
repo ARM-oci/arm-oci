@@ -1,0 +1,184 @@
+name: Retire Project (Publish Deprecated :latest)
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project name (e.g. asynqmon)"
+        required: true
+        type: string
+      official_image:
+        description: "Official upstream linux/arm64 image (e.g. hibiken/asynqmon:latest)"
+        required: true
+        type: string
+      dry_run:
+        description: "Build and verify locally without pushing to GHCR"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  retire:
+    name: Publish deprecated :latest for ${{ inputs.project }}
+    runs-on: ubuntu-26.04-arm
+    env:
+      REGISTRY: ghcr.io
+      OWNER: ${{ github.repository_owner }}
+      PROJECT: ${{ inputs.project }}
+      OFFICIAL_IMAGE: ${{ inputs.official_image }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Validate inputs and inspect current :latest image
+        id: inspect
+        shell: python3 {0}
+        run: |
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+
+          project = os.environ["PROJECT"].strip()
+          official = os.environ["OFFICIAL_IMAGE"].strip()
+          registry = os.environ["REGISTRY"]
+          owner = os.environ["OWNER"].lower()
+
+          if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", project):
+              sys.exit(f"Invalid project name: {project!r}")
+          if not official or "\n" in official or "\r" in official:
+              sys.exit(f"Invalid official_image: {official!r}")
+
+          base_image = f"{registry}/{owner}/{project}:latest"
+          print(f"Pulling {base_image}...")
+          subprocess.run(["docker", "pull", "--platform", "linux/arm64", base_image], check=True)
+
+          raw = subprocess.check_output(
+              ["docker", "image", "inspect", base_image],
+              text=True,
+          )
+          info = json.loads(raw)[0]
+          cfg = info.get("Config") or {}
+          entrypoint = cfg.get("Entrypoint") or []
+          cmd = cfg.get("Cmd") or []
+
+          print(f"Original Entrypoint: {entrypoint}")
+          print(f"Original Cmd:        {cmd}")
+
+          work_dir = "/tmp/arm-oci-retire"
+          os.makedirs(work_dir, exist_ok=True)
+
+          go_ep = ", ".join(json.dumps(arg) for arg in entrypoint)
+          go_src = "\n".join([
+              "package main",
+              "",
+              "import (",
+              '\t"fmt"',
+              '\t"os"',
+              '\t"os/exec"',
+              '\t"syscall"',
+              ")",
+              "",
+              f"var origEntrypoint = []string{{{go_ep}}}",
+              "",
+              "func main() {",
+              '\tfmt.Fprintf(os.Stderr, "\\n========================================================================\\n")',
+              f'\tfmt.Fprintf(os.Stderr, "[DEPRECATED] %s has been retired by arm-oci.\\n", {json.dumps(base_image)})',
+              f'\tfmt.Fprintf(os.Stderr, "Official linux/arm64 images are now available at:\\n  %s\\n", {json.dumps(official)})',
+              '\tfmt.Fprintf(os.Stderr, "Please switch your image reference to the official upstream image.\\n")',
+              '\tfmt.Fprintf(os.Stderr, "========================================================================\\n\\n")',
+              "",
+              "\targs := append([]string{}, origEntrypoint...)",
+              "\targs = append(args, os.Args[1:]...)",
+              "\tif len(args) == 0 {",
+              "\t\tos.Exit(0)",
+              "\t}",
+              "",
+              "\tbin, err := exec.LookPath(args[0])",
+              "\tif err != nil {",
+              '\t\tfmt.Fprintf(os.Stderr, "arm-oci deprecation wrapper: failed to find %q: %v\\n", args[0], err)',
+              "\t\tos.Exit(127)",
+              "\t}",
+              "",
+              "\tif err := syscall.Exec(bin, args, os.Environ()); err != nil {",
+              '\t\tfmt.Fprintf(os.Stderr, "arm-oci deprecation wrapper: exec %q failed: %v\\n", bin, err)',
+              "\t\tos.Exit(126)",
+              "\t}",
+              "}",
+              "",
+          ])
+
+          with open(os.path.join(work_dir, "main.go"), "w", encoding="utf-8") as f:
+              f.write(go_src)
+
+          desc = f"DEPRECATED: Official linux/arm64 image available at {official}"
+          dockerfile_lines = [
+              "FROM golang:1.27-alpine AS wrapper",
+              "WORKDIR /src",
+              "COPY main.go .",
+              'RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o /arm-oci-deprecated main.go',
+              "",
+              f"FROM {base_image}",
+              f"LABEL org.opencontainers.image.description={json.dumps(desc)}",
+              "COPY --from=wrapper --chmod=0755 /arm-oci-deprecated /arm-oci-deprecated",
+              'ENTRYPOINT ["/arm-oci-deprecated"]',
+          ]
+          if cmd:
+              dockerfile_lines.append(f"CMD {json.dumps(cmd)}")
+
+          with open(os.path.join(work_dir, "Dockerfile"), "w", encoding="utf-8") as f:
+              f.write("\n".join(dockerfile_lines) + "\n")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"base_image={base_image}\n")
+              out.write(f"work_dir={work_dir}\n")
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build deprecated :latest image locally
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ steps.inspect.outputs.work_dir }}
+          file: ${{ steps.inspect.outputs.work_dir }}/Dockerfile
+          platforms: linux/arm64
+          load: true
+          tags: test/${{ inputs.project }}:deprecated
+
+      - name: Verify deprecation banner prints on startup
+        shell: bash
+        run: |
+          set +e
+          output=$(timeout 3 docker run --rm "test/${PROJECT}:deprecated" 2>&1)
+          set -e
+          echo "$output"
+          echo "$output" | grep -q "\[DEPRECATED\]"
+
+      - name: Log in to GitHub Container Registry
+        if: env.DRY_RUN != 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push deprecated :latest image to GHCR
+        if: env.DRY_RUN != 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ steps.inspect.outputs.work_dir }}
+          file: ${{ steps.inspect.outputs.work_dir }}/Dockerfile
+          platforms: linux/arm64
+          push: true
+          tags: ${{ steps.inspect.outputs.base_image }}
+
+      - name: Post-retirement reminder
+        shell: bash
+        run: |
+          echo "Next steps to finish retiring '${PROJECT}':"
+          echo "1. Open a PR deleting projects/${PROJECT}/ and any pin in renovate.json."
+          echo "2. Move '${PROJECT}' from 'Available Images' to 'Retired Images' in README.md pointing to '${OFFICIAL_IMAGE}'."
+          echo "3. Existing versioned tags on GHCR remain intact so pinned deployments do not break."

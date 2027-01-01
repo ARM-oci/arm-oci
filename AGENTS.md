@@ -16,7 +16,8 @@ Guidance for AI coding agents working in `arm-oci`.
 │   └── workflows/
 │       ├── build.yml                  # Dynamic matrix build, smoke test, Trivy scan, GHCR push + SBOM/SLSA
 │       ├── project-request-helper.yml # Posts one-click upstream search & pre-filled issue links on new requests
-│       └── check-upstream-arm64.yml   # Weekly read-only check of upstream ARM64 issues/PRs in README.md
+│       ├── check-upstream-arm64.yml   # Weekly read-only check of upstream ARM64 issues/PRs in README.md
+│       └── retire-project.yml         # Manual workflow to publish a deprecated :latest startup-warning image
 ├── projects/
 │   └── <project-name>/
 │       ├── Dockerfile         # Required for local mode (default)

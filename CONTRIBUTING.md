@@ -169,4 +169,9 @@ Open a Pull Request! CI will automatically build only your changed project on a 
 
 ## Retiring Images When Upstream Adds ARM64
 
-If an upstream project starts publishing official `linux/arm64` images, please open an **[Upstream Now Supports ARM64](../../issues/new?template=upstream-supported.yml)** issue so we can note the official image and retire the `arm-oci` mirror cleanly.
+If an upstream project starts publishing official `linux/arm64` images, please open an **[Upstream Now Supports ARM64](../../issues/new?template=upstream-supported.yml)** issue (or wait for the weekly [`check-upstream-arm64.yml`](.github/workflows/check-upstream-arm64.yml) monitor to flag it).
+
+**Maintainer retirement steps:**
+1. Verify official `linux/arm64` support via `docker manifest inspect <official-image>`.
+2. Run the **[`Retire Project`](.github/workflows/retire-project.yml)** workflow (`workflow_dispatch`) with the project name and official replacement image. This wraps the current `:latest` image with a lightweight static binary that prints a deprecation notice to `stderr` on startup and `exec`s the original entrypoint (working even on `FROM scratch` images), and adds a deprecation OCI description label — while leaving all historical versioned tags intact.
+3. Open a PR that deletes `projects/<name>/`, removes any project-specific pin in [`renovate.json`](renovate.json), and moves the project from **Available Images** to **Retired Images** in [`README.md`](README.md).
