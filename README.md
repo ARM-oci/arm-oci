@@ -32,6 +32,14 @@ Images built in `arm-oci` follow standard container hardening practices:
 | **swagger-converter** | [swagger-api/swagger-converter](https://github.com/swagger-api/swagger-converter) | [#95](https://github.com/swagger-api/swagger-converter/pull/95) | `1.0.5` | `docker pull ghcr.io/ryzenpay/swagger-converter:latest` |
 | **traefik-jwt-decode** | [SimonSchneider/traefik-jwt-decode](https://github.com/SimonSchneider/traefik-jwt-decode) | [#44](https://github.com/SimonSchneider/traefik-jwt-decode/issues/44) | `0.0.44` | `docker pull ghcr.io/ryzenpay/traefik-jwt-decode:latest` |
 
+## Retired Images
+
+Once an upstream project publishes official `linux/arm64` images, its `projects/<name>/` folder is removed from this repository and `:latest` is updated to print a startup deprecation notice pointing to the official image (existing versioned tags remain pullable so pinned deployments do not break).
+
+| Project | Official Replacement Image | Upstream Reference |
+| :--- | :--- | :--- |
+| *(None yet)* | — | — |
+
 ## License
 
 The packaging files, Dockerfiles, workflows, and scripts in this repository are licensed under the [MIT License](LICENSE). Each container image remains governed by its respective upstream open-source license.
