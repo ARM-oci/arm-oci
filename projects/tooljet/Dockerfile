@@ -16,7 +16,8 @@ WORKDIR /app
 RUN git clone --depth 1 --branch "v${VERSION}" https://github.com/ToolJet/ToolJet.git /app
 
 RUN set -eux; \
-    npm --prefix plugins install; \
+    # ibm_db's postinstall script explicitly rejects linux/arm64; skip plugin install scripts during install
+    npm --prefix plugins install --ignore-scripts; \
     NODE_ENV=production npm --prefix plugins run build; \
     npm --prefix plugins prune --production; \
     npm --prefix frontend install; \
