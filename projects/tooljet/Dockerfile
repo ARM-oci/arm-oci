@@ -4,13 +4,14 @@ ARG VERSION=4.0.20-lts
 FROM node:22-bookworm AS builder
 ARG VERSION
 
-ENV NODE_OPTIONS="--max-old-space-size=8096"
+ENV NODE_OPTIONS="--max-old-space-size=8096" \
+    npm_config_engine_strict=false
 
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends git python3 make g++; \
     rm -rf /var/lib/apt/lists/*; \
-    npm install -g npm@10.9.9
+    npm install -g npm@10.9.9 @nestjs/cli copyfiles
 
 WORKDIR /app
 RUN git clone --depth 1 --branch "v${VERSION}" https://github.com/ToolJet/ToolJet.git /app
@@ -19,15 +20,18 @@ RUN set -eux; \
     # ibm_db's postinstall script explicitly rejects linux/arm64; skip plugin install scripts during install
     npm --prefix plugins install --ignore-scripts; \
     NODE_ENV=production npm --prefix plugins run build; \
-    npm --prefix plugins prune --production; \
+    npm --prefix plugins prune --production
+
+RUN set -eux; \
     npm --prefix frontend install; \
     npm --prefix frontend run build --production; \
-    npm --prefix frontend prune --production; \
-    NODE_ENV=production npm --prefix server install; \
+    npm --prefix frontend prune --production
+
+RUN set -eux; \
+    NODE_ENV=production npm --prefix server install --engine-strict=false; \
     node server/scripts/compress-templates.js; \
-    npm install -g @nestjs/cli copyfiles; \
     NODE_ENV=production npm --prefix server run build; \
-    npm --prefix cli ci --include=dev; \
+    npm --prefix cli ci --include=dev --engine-strict=false; \
     npm --prefix cli run build; \
     node packs/build-builtin.mjs --install
 
