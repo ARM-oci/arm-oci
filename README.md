@@ -19,18 +19,18 @@ Images built in `arm-oci` follow standard container hardening practices:
 
 | Project | Upstream | Upstream ARM64 Issue / PR | Current Version | Pull Command |
 | :--- | :--- | :--- | :--- | :--- |
-| **asynqmon** | [hibiken/asynqmon](https://github.com/hibiken/asynqmon) | [#292](https://github.com/hibiken/asynqmon/issues/292) | `0.7.1` | `docker pull ghcr.io/ryzenpay/asynqmon:latest` |
-| **citus** | [citusdata/citus](https://github.com/citusdata/citus) | [#309](https://github.com/citusdata/docker/issues/309) | `15.0.0` | `docker pull ghcr.io/ryzenpay/citus:latest` |
-| **druid** | [apache/druid](https://github.com/apache/druid) | [#11820](https://github.com/apache/druid/issues/11820) | `39.0.0` | `docker pull ghcr.io/ryzenpay/druid:latest` |
-| **kustomize** | [kubernetes-sigs/kustomize](https://github.com/kubernetes-sigs/kustomize) | [#5729](https://github.com/kubernetes-sigs/kustomize/issues/5729) | `5.8.3` | `docker pull ghcr.io/ryzenpay/kustomize:latest` |
-| **mailhog** | [mailhog/MailHog](https://github.com/mailhog/MailHog) | [#378](https://github.com/mailhog/MailHog/pull/378) | `1.0.1` | `docker pull ghcr.io/ryzenpay/mailhog:latest` |
-| **mediacms** | [mediacms-io/mediacms](https://github.com/mediacms-io/mediacms) | [#1565](https://github.com/mediacms-io/mediacms/pull/1565) | `9.10.3` | `docker pull ghcr.io/ryzenpay/mediacms:latest` |
-| **mongo-gui** | [arunbandari/mongo-gui](https://github.com/arunbandari/mongo-gui) | [#135](https://github.com/arunbandari/mongo-gui/issues/135) | `0.0.21` | `docker pull ghcr.io/ryzenpay/mongo-gui:latest` |
-| **pastefy** | [interaapps/pastefy](https://github.com/interaapps/pastefy) | [#133](https://github.com/interaapps/pastefy/pull/133) | `7.2.7` | `docker pull ghcr.io/ryzenpay/pastefy:latest` |
-| **postgis** | [postgis/docker-postgis](https://github.com/postgis/docker-postgis) | [#216](https://github.com/postgis/docker-postgis/issues/216) | `17.4` | `docker pull ghcr.io/ryzenpay/postgis:latest` |
-| **spectral** | [stoplightio/spectral](https://github.com/stoplightio/spectral) | [#2636](https://github.com/stoplightio/spectral/issues/2636) | `6.17.1` | `docker pull ghcr.io/ryzenpay/spectral:latest` |
-| **swagger-converter** | [swagger-api/swagger-converter](https://github.com/swagger-api/swagger-converter) | [#95](https://github.com/swagger-api/swagger-converter/pull/95) | `1.0.5` | `docker pull ghcr.io/ryzenpay/swagger-converter:latest` |
-| **traefik-jwt-decode** | [SimonSchneider/traefik-jwt-decode](https://github.com/SimonSchneider/traefik-jwt-decode) | [#44](https://github.com/SimonSchneider/traefik-jwt-decode/issues/44) | `0.0.44` | `docker pull ghcr.io/ryzenpay/traefik-jwt-decode:latest` |
+| **asynqmon** | [hibiken/asynqmon](https://github.com/hibiken/asynqmon) | [#292](https://github.com/hibiken/asynqmon/issues/292) | `0.7.1` | `docker pull ghcr.io/arm-oci/asynqmon:latest` |
+| **citus** | [citusdata/citus](https://github.com/citusdata/citus) | [#309](https://github.com/citusdata/docker/issues/309) | `15.0.0` | `docker pull ghcr.io/arm-oci/citus:latest` |
+| **druid** | [apache/druid](https://github.com/apache/druid) | [#11820](https://github.com/apache/druid/issues/11820) | `39.0.0` | `docker pull ghcr.io/arm-oci/druid:latest` |
+| **kustomize** | [kubernetes-sigs/kustomize](https://github.com/kubernetes-sigs/kustomize) | [#5729](https://github.com/kubernetes-sigs/kustomize/issues/5729) | `5.8.3` | `docker pull ghcr.io/arm-oci/kustomize:latest` |
+| **mailhog** | [mailhog/MailHog](https://github.com/mailhog/MailHog) | [#378](https://github.com/mailhog/MailHog/pull/378) | `1.0.1` | `docker pull ghcr.io/arm-oci/mailhog:latest` |
+| **mediacms** | [mediacms-io/mediacms](https://github.com/mediacms-io/mediacms) | [#1565](https://github.com/mediacms-io/mediacms/pull/1565) | `9.10.3` | `docker pull ghcr.io/arm-oci/mediacms:latest` |
+| **mongo-gui** | [arunbandari/mongo-gui](https://github.com/arunbandari/mongo-gui) | [#135](https://github.com/arunbandari/mongo-gui/issues/135) | `0.0.21` | `docker pull ghcr.io/arm-oci/mongo-gui:latest` |
+| **pastefy** | [interaapps/pastefy](https://github.com/interaapps/pastefy) | [#133](https://github.com/interaapps/pastefy/pull/133) | `7.2.7` | `docker pull ghcr.io/arm-oci/pastefy:latest` |
+| **postgis** | [postgis/docker-postgis](https://github.com/postgis/docker-postgis) | [#216](https://github.com/postgis/docker-postgis/issues/216) | `17.4` | `docker pull ghcr.io/arm-oci/postgis:latest` |
+| **spectral** | [stoplightio/spectral](https://github.com/stoplightio/spectral) | [#2636](https://github.com/stoplightio/spectral/issues/2636) | `6.17.1` | `docker pull ghcr.io/arm-oci/spectral:latest` |
+| **swagger-converter** | [swagger-api/swagger-converter](https://github.com/swagger-api/swagger-converter) | [#95](https://github.com/swagger-api/swagger-converter/pull/95) | `1.0.5` | `docker pull ghcr.io/arm-oci/swagger-converter:latest` |
+| **traefik-jwt-decode** | [SimonSchneider/traefik-jwt-decode](https://github.com/SimonSchneider/traefik-jwt-decode) | [#44](https://github.com/SimonSchneider/traefik-jwt-decode/issues/44) | `0.0.44` | `docker pull ghcr.io/arm-oci/traefik-jwt-decode:latest` |
 
 ## Retired Images
 

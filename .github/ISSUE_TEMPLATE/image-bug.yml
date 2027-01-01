@@ -17,7 +17,7 @@ body:
     attributes:
       label: Image Tag / Digest
       description: The exact image tag or digest you tested.
-      placeholder: ghcr.io/ryzenpay/postgis:17.4
+      placeholder: ghcr.io/arm-oci/postgis:17.4
     validations:
       required: true
 

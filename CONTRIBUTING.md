@@ -151,7 +151,7 @@ If your project requires pinning a runtime or builder base image to a specific m
 Add your project in **alphabetical order** to the **Available Images** table in [`README.md`](README.md):
 
 ```markdown
-| **my-project** | [owner/repo](https://github.com/owner/repo) | [#123](https://github.com/owner/repo/issues/123) | `1.2.3` | `docker pull ghcr.io/ryzenpay/my-project:latest` |
+| **my-project** | [owner/repo](https://github.com/owner/repo) | [#123](https://github.com/owner/repo/issues/123) | `1.2.3` | `docker pull ghcr.io/arm-oci/my-project:latest` |
 ```
 
 #### Step 6: Test Locally & Open a PR
