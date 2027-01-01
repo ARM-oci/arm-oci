@@ -1,0 +1,73 @@
+name: Trigger Website Catalog Sync
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "projects/**"
+      - "README.md"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-website
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    name: Notify arm-oci.github.io to refresh catalog
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger repository_dispatch on ARM-oci/arm-oci.github.io
+        shell: python3 {0}
+        env:
+          DISPATCH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          token = os.environ.get("DISPATCH_TOKEN", "").strip()
+          if not token:
+              msg = (
+                  "WEBSITE_DISPATCH_TOKEN secret is not configured; skipping immediate dispatch. "
+                  "ARM-oci/arm-oci.github.io will still sync automatically on its scheduled workflow.\n"
+                  "To enable instant updates on push to main, add an org/repo secret named "
+                  "WEBSITE_DISPATCH_TOKEN (fine-grained PAT with Contents: Read & Write on ARM-oci/arm-oci.github.io)."
+              )
+              print(msg)
+              summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+              if summary_path:
+                  with open(summary_path, "a", encoding="utf-8") as f:
+                      f.write(f"> **Note:** {msg}\n")
+              raise SystemExit(0)
+
+          payload = json.dumps({
+              "event_type": "monorepo-updated",
+              "client_payload": {
+                  "source_sha": os.environ.get("SOURCE_SHA", ""),
+              },
+          }).encode("utf-8")
+
+          req = urllib.request.Request(
+              "https://api.github.com/repos/ARM-oci/arm-oci.github.io/dispatches",
+              data=payload,
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "Content-Type": "application/json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              },
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req) as resp:
+                  print(f"Dispatched monorepo-updated event to ARM-oci/arm-oci.github.io (HTTP {resp.status}).")
+          except urllib.error.HTTPError as e:
+              body = e.read().decode("utf-8", errors="replace")
+              raise SystemExit(f"Failed to dispatch website sync (HTTP {e.code}): {body}")
