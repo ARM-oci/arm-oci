@@ -1,7 +1,7 @@
 # renovate: datasource=npm depName=@stoplight/prism-cli
 ARG VERSION=5.16.0
 
-FROM node:24-alpine
+FROM node:26-alpine
 ARG VERSION
 
 RUN set -eux; \
