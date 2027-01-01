@@ -1,7 +1,7 @@
 # renovate: datasource=npm depName=artillery
 ARG VERSION=2.0.34
 
-FROM node:22-alpine
+FROM node:26-alpine
 ARG VERSION
 
 RUN set -eux; \
