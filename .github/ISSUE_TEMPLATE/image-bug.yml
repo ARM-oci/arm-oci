@@ -1,0 +1,46 @@
+name: Image Bug / Build Failure
+description: Report a broken image, runtime error, version lag, or Trivy security issue on an existing arm-oci image
+title: "[Bug]: "
+labels: ["bug", "arm64"]
+body:
+  - type: input
+    id: project
+    attributes:
+      label: Affected Project
+      description: Folder name under `projects/` (e.g., `citus`, `mediacms`, `postgis`).
+      placeholder: postgis
+    validations:
+      required: true
+
+  - type: input
+    id: image-tag
+    attributes:
+      label: Image Tag / Digest
+      description: The exact image tag or digest you tested.
+      placeholder: ghcr.io/ryzenpay/postgis:17.4
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened?
+      description: Describe the bug, crash, missing extension, or vulnerability.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction Steps / Logs
+      description: Include the `docker run` command and relevant logs or error output.
+      render: shell
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Host Environment
+      description: OS, architecture, and container runtime (e.g., Ubuntu 24.04 ARM64 / Docker 27, Apple Silicon / OrbStack, Kubernetes).
+      placeholder: AWS Graviton (Ubuntu 24.04) / Docker 27.x

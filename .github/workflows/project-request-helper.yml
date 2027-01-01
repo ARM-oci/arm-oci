@@ -1,0 +1,114 @@
+name: Project Request Helper
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  comment-upstream-links:
+    name: Post upstream ARM64 helper links
+    if: contains(github.event.issue.labels.*.name, 'project-request')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate and post helper comment
+        shell: python3 {0}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          import json
+          import os
+          import re
+          import urllib.parse
+          import urllib.request
+
+          body = os.environ.get("ISSUE_BODY", "")
+          repo = os.environ["REPO"]
+          issue_number = os.environ["ISSUE_NUMBER"]
+          token = os.environ["GH_TOKEN"]
+
+          def extract_field(text, heading_prefix):
+              pattern = rf"###\s+{re.escape(heading_prefix)}[^\n]*\n+(.*?)(?=\n###\s+|\Z)"
+              m = re.search(pattern, text, re.DOTALL)
+              if not m:
+                  return ""
+              val = m.group(1).strip()
+              return "" if val == "_No response_" else val
+
+          project_name = extract_field(body, "Project Name") or "this project"
+          upstream_url = extract_field(body, "Upstream Repository URL")
+          upstream_issue = extract_field(body, "Upstream ARM64 Issue or PR")
+
+          m = re.search(r"https?://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?(?:/|$|\s)", upstream_url)
+          if not m:
+              print("No GitHub upstream repository URL found; skipping helper comment.")
+              raise SystemExit(0)
+
+          upstream_slug = m.group(1)
+          search_url = f"https://github.com/{upstream_slug}/issues?q=arm64+OR+aarch64"
+
+          issue_title = "Publish official linux/arm64 container images"
+          issue_template = (
+              f"Hi maintainers!\n\n"
+              f"Would it be possible to publish multi-arch (`linux/amd64` and `linux/arm64`) container images for `{project_name}`?\n\n"
+              f"ARM64 servers (AWS Graviton, Ampere, Oracle Cloud, Apple Silicon dev environments, Raspberry Pi) are increasingly common, "
+              f"and native `linux/arm64` images avoid slow QEMU emulation.\n\n"
+              f"GitHub Actions offers free native `ubuntu-24.04-arm` / `ubuntu-26.04-arm` runners for public repositories, "
+              f"making multi-arch builds straightforward with `docker/build-push-action`.\n\n"
+              f"Thanks for maintaining `{project_name}`!"
+          )
+          new_issue_url = (
+              f"https://github.com/{upstream_slug}/issues/new?"
+              + urllib.parse.urlencode({"title": issue_title, "body": issue_template})
+          )
+
+          has_upstream_link = bool(re.search(r"https?://", upstream_issue))
+
+          lines = [
+              f"Thanks for requesting **`{project_name}`**!",
+              "",
+          ]
+
+          if not has_upstream_link:
+              lines.extend([
+                  "### Upstream ARM64 Issue Needed",
+                  "To respect GitHub's Acceptable Use Policies and upstream maintainers, `arm-oci` does not auto-file issues on third-party repositories. "
+                  "You can check or open one in two clicks:",
+                  "",
+                  f"1. **Search for an existing ARM64 issue/PR:** [Search `{upstream_slug}` for arm64/aarch64]({search_url})",
+                  f"2. **If none exists, open one manually:** [Open pre-filled ARM64 issue on `{upstream_slug}`]({new_issue_url})",
+                  "3. Reply here (or edit the issue above) with the upstream issue/PR URL.",
+                  "",
+              ])
+          else:
+              lines.extend([
+                  f"Upstream ARM64 tracking link noted: {upstream_issue}",
+                  f"- Quick search for related discussions: [Search `{upstream_slug}` for arm64/aarch64]({search_url})",
+                  "",
+              ])
+
+          lines.extend([
+              "### Want to Submit a PR?",
+              f"Check [CONTRIBUTING.md](https://github.com/{repo}/blob/main/CONTRIBUTING.md) for a step-by-step guide "
+              f"(supports both local `Dockerfile` and upstream-direct `config.yaml` modes).",
+          ])
+
+          payload = json.dumps({"body": "\n".join(lines)}).encode("utf-8")
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/issues/{issue_number}/comments",
+              data=payload,
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "Content-Type": "application/json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(req) as resp:
+              print(f"Posted helper comment (HTTP {resp.status}).")
