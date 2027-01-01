@@ -1,0 +1,42 @@
+name: Upstream Now Supports ARM64
+description: Report that an upstream project now publishes official linux/arm64 images so we can retire the arm-oci build
+title: "[Retire]: "
+labels: ["upstream-supported", "arm64"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Great news! When an upstream project begins publishing official `linux/arm64` images, we can point users to the official image and cleanly retire the `arm-oci` build.
+
+  - type: input
+    id: project
+    attributes:
+      label: Project Name
+      description: Folder name under `projects/`.
+      placeholder: asynqmon
+    validations:
+      required: true
+
+  - type: input
+    id: official-image
+    attributes:
+      label: Official Multi-Arch / ARM64 Image
+      description: Image reference and version where official `linux/arm64` support began.
+      placeholder: hibiken/asynqmon:0.8.0
+    validations:
+      required: true
+
+  - type: input
+    id: reference-link
+    attributes:
+      label: Upstream Release / PR / Issue Link
+      description: Link confirming official `linux/arm64` support.
+      placeholder: https://github.com/owner/repo/releases/tag/v1.0.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Verification Notes
+      description: Optional output of `docker manifest inspect <image>` or any caveats (e.g., differences in entrypoint, tags, or non-root defaults).

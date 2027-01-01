@@ -1,0 +1,82 @@
+name: Request New Project
+description: Suggest an open-source project that lacks official linux/arm64 container images
+title: "[Request]: "
+labels: ["project-request", "arm64"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a project for `arm-oci`!
+        Before submitting, please verify that the project does **not** already publish official `linux/arm64` images and check existing issues/PRs to avoid duplicates.
+
+  - type: input
+    id: project-name
+    attributes:
+      label: Project Name
+      description: Lowercase kebab-case name for the project folder and image (e.g., `asynqmon`, `kustomize`).
+      placeholder: my-project
+    validations:
+      required: true
+
+  - type: input
+    id: upstream-repo
+    attributes:
+      label: Upstream Repository URL
+      description: Link to the upstream source repository.
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+
+  - type: input
+    id: current-image
+    attributes:
+      label: Current Official Image (amd64-only)
+      description: Where is the official amd64 image currently published (Docker Hub, GHCR, Quay, etc.)?
+      placeholder: ghcr.io/owner/repo:latest or docker.io/owner/repo:latest
+    validations:
+      required: true
+
+  - type: input
+    id: upstream-issue
+    attributes:
+      label: Upstream ARM64 Issue or PR (optional — helper link provided if blank)
+      description: >
+        Link to an existing upstream issue/PR requesting ARM64 support.
+        If you leave this blank, our bot will automatically reply on this issue with one-click search and pre-filled new-issue links for the upstream repo.
+      placeholder: https://github.com/owner/repo/issues/123
+    validations:
+      required: false
+
+  - type: dropdown
+    id: build-mode
+    attributes:
+      label: Upstream Dockerfile Availability
+      description: Does upstream already maintain a Dockerfile that can build cleanly on ARM64?
+      options:
+        - Not sure
+        - Yes — upstream has a Dockerfile that likely works as-is (upstream-direct mode)
+        - Partial — upstream has a Dockerfile, but it needs ARM64/hardening adjustments (local Dockerfile)
+        - No — needs a new multi-stage Dockerfile from source or ARM64 release binaries
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context & Build Notes
+      description: Mention any known ARM64 build quirks, required runtime versions, license details, or links to upstream ARM64 release binaries.
+      placeholder: |
+        - License: Apache-2.0
+        - Upstream publishes `linux_arm64` binaries on GitHub Releases, or builds cleanly from Go/Rust/Node source.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-submission Checklist
+      options:
+        - label: I confirmed there is no official `linux/arm64` image available in the upstream registry.
+          required: true
+        - label: I searched existing `arm-oci` issues and PRs to make sure this project isn't already requested.
+          required: true
+        - label: I am interested in opening a Pull Request to add this project (optional).
+          required: false
