@@ -11,10 +11,9 @@ RUN set -eux; \
     rm -rf /root/.npm /tmp/*
 
 ENV NODE_ENV=production \
-    ARTILLERY_DISABLE_TELEMETRY=true \
-    HOME=/tmp
+    ARTILLERY_DISABLE_TELEMETRY=true
 
-USER 65532:65532
+USER 1000:1000
 WORKDIR /workspace
 
 ENTRYPOINT ["/sbin/tini", "--", "artillery"]
